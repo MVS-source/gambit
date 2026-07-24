@@ -38,6 +38,26 @@ const result = await chatCompletionsWithDeck({
 console.log(result.choices[0].message);
 ```
 
+Any OpenAI-compatible gateway works here. To route through Eden AI instead of
+OpenRouter, swap in `createEdenAiProvider` (it reads `EDENAI_API_KEY` and
+defaults to `https://api.edenai.run/v3`):
+
+```ts
+import {
+  chatCompletionsWithDeck,
+  createEdenAiProvider,
+} from "jsr:@bolt-foundry/gambit";
+
+const provider = createEdenAiProvider({
+  apiKey: Deno.env.get("EDENAI_API_KEY")!,
+});
+```
+
+Eden AI is a gateway to 700+ models across providers, hosted in the EU, and does
+not store prompts or outputs by default. Models use the `provider/model` format
+(for example `openai/gpt-4o-mini`), or the `edenai/` prefix when routed through
+the CLI (for example `edenai/openai/gpt-4o-mini`).
+
 ## System prompt behavior
 
 Gambit will ensure the deck system prompt is present.

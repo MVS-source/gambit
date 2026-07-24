@@ -2,6 +2,7 @@ import type { ProviderKey } from "./providers/router.ts";
 import { GOOGLE_PREFIX } from "./providers/google.ts";
 import { OLLAMA_PREFIX } from "./providers/ollama.ts";
 import { OPENROUTER_PREFIX } from "./providers/openrouter.ts";
+import { EDENAI_PREFIX } from "./providers/edenai.ts";
 import { CODEX_PREFIX } from "./providers/codex.ts";
 import {
   CLAUDE_CODE_ALIAS,
@@ -14,6 +15,7 @@ const CODEX_PROVIDER_ALIAS = "codex-cli";
 export type ProviderMatchers = {
   isUnprefixedModel: (model: string) => boolean;
   matchesOpenRouter: (model: string) => boolean;
+  matchesEdenAi: (model: string) => boolean;
   matchesOllama: (model: string) => boolean;
   matchesGoogle: (model: string) => boolean;
   matchesCodex: (model: string) => boolean;
@@ -27,6 +29,7 @@ export function createProviderMatchers(
     model.trim() !== CODEX_PROVIDER_ALIAS &&
     model.trim() !== CLAUDE_CODE_ALIAS &&
     !model.startsWith(OPENROUTER_PREFIX) &&
+    !model.startsWith(EDENAI_PREFIX) &&
     !model.startsWith(OLLAMA_PREFIX) &&
     !model.startsWith(GOOGLE_PREFIX) &&
     !model.startsWith(CODEX_PREFIX) &&
@@ -38,6 +41,9 @@ export function createProviderMatchers(
     matchesOpenRouter: (model: string) =>
       model.startsWith(OPENROUTER_PREFIX) ||
       (isUnprefixedModel(model) && effectiveFallbackProvider === "openrouter"),
+    matchesEdenAi: (model: string) =>
+      model.startsWith(EDENAI_PREFIX) ||
+      (isUnprefixedModel(model) && effectiveFallbackProvider === "edenai"),
     matchesOllama: (model: string) =>
       model.startsWith(OLLAMA_PREFIX) ||
       (isUnprefixedModel(model) && effectiveFallbackProvider === "ollama"),

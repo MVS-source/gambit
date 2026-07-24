@@ -322,6 +322,7 @@ async function main() {
     const responsesMode = runtime.responsesMode;
 
     const openRouterApiKey = Deno.env.get("OPENROUTER_API_KEY")?.trim();
+    const edenAiApiKey = Deno.env.get("EDENAI_API_KEY")?.trim();
     const googleApiKey = (Deno.env.get("GOOGLE_API_KEY") ??
       Deno.env.get("GEMINI_API_KEY"))?.trim();
     const ollamaBaseURL = Deno.env.get("OLLAMA_BASE_URL") ?? undefined;
@@ -376,6 +377,7 @@ async function main() {
         fallbackProvider,
         checkOnline: args.online,
         openRouterApiKey: openRouterApiKey ?? undefined,
+        edenAiApiKey: edenAiApiKey ?? undefined,
         googleApiKey: googleApiKey ?? undefined,
         ollamaBaseURL,
         json: args.json,

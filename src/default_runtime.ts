@@ -27,6 +27,7 @@ import {
   OLLAMA_PREFIX,
 } from "./providers/ollama.ts";
 import { createOpenRouterProvider } from "./providers/openrouter.ts";
+import { createEdenAiProvider } from "./providers/edenai.ts";
 import { createProviderRouter, type ProviderKey } from "./providers/router.ts";
 import { createClaudeCodeProvider } from "./providers/claude_code.ts";
 
@@ -38,6 +39,7 @@ export type SessionArtifactsConfig = {
 };
 
 const DEFAULT_OPENROUTER_BASE_URL = "https://openrouter.ai/api/v1";
+const DEFAULT_EDENAI_BASE_URL = "https://api.edenai.run/v3";
 
 type WarnLogger = Pick<Console, "warn">;
 
@@ -149,7 +151,8 @@ function parseFallbackProviderFromConfig(
     );
   }
   if (
-    normalized === "openrouter" || normalized === "ollama" ||
+    normalized === "openrouter" || normalized === "edenai" ||
+    normalized === "ollama" ||
     normalized === "google" || normalized === "codex-cli" ||
     normalized === "claude-code-cli"
   ) {
@@ -201,10 +204,13 @@ function buildDefaultModelProviderAndResolver(opts: {
   logger: WarnLogger;
 }): { modelProvider: ModelProvider; modelResolver: ModelResolver } {
   const openRouterApiKey = Deno.env.get("OPENROUTER_API_KEY")?.trim();
+  const edenAiApiKey = Deno.env.get("EDENAI_API_KEY")?.trim();
   const googleApiKey = (Deno.env.get("GOOGLE_API_KEY") ??
     Deno.env.get("GEMINI_API_KEY"))?.trim();
   const openRouterBaseURL = Deno.env.get("OPENROUTER_BASE_URL") ??
     DEFAULT_OPENROUTER_BASE_URL;
+  const edenAiBaseURL = Deno.env.get("EDENAI_BASE_URL") ??
+    DEFAULT_EDENAI_BASE_URL;
   const ollamaBaseURL = Deno.env.get("OLLAMA_BASE_URL") ?? undefined;
   const googleBaseURL = Deno.env.get("GOOGLE_BASE_URL") ??
     Deno.env.get("GEMINI_BASE_URL") ??
@@ -216,6 +222,14 @@ function buildDefaultModelProviderAndResolver(opts: {
       baseURL: openRouterBaseURL ?? undefined,
       enableResponses: opts.responsesMode &&
         Deno.env.get("GAMBIT_OPENROUTER_RESPONSES") !== "0",
+    })
+    : null;
+  const edenAiProvider = edenAiApiKey
+    ? createEdenAiProvider({
+      apiKey: edenAiApiKey,
+      baseURL: edenAiBaseURL ?? undefined,
+      enableResponses: opts.responsesMode &&
+        Deno.env.get("GAMBIT_EDENAI_RESPONSES") !== "0",
     })
     : null;
   const ollamaProvider = createOllamaProvider({
@@ -234,6 +248,7 @@ function buildDefaultModelProviderAndResolver(opts: {
   const providerRouter = createProviderRouter({
     providers: {
       openrouter: openRouterProvider,
+      edenai: edenAiProvider,
       ollama: ollamaProvider,
       google: googleProvider,
       "codex-cli": codexProvider,
@@ -316,6 +331,17 @@ function buildDefaultModelProviderAndResolver(opts: {
           openRouterApiKey ? { available: true } : {
             available: false,
             reason: "OPENROUTER_API_KEY is not set",
+          },
+        ),
+    },
+    {
+      name: "edenai",
+      matches: providerMatchers.matchesEdenAi,
+      isAvailable: (_model, _capabilityOpts) =>
+        Promise.resolve(
+          edenAiApiKey ? { available: true } : {
+            available: false,
+            reason: "EDENAI_API_KEY is not set",
           },
         ),
     },

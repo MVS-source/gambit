@@ -1,0 +1,19 @@
+version = "provider-manifest-v1"
+
+[provider]
+key = "edenai"
+entrypoint = "../edenai.ts"
+routingPrefix = "edenai/"
+
+[auth]
+mode = "secret"
+storageAuthority = "workloop"
+attachmentAuthority = "runtime-env-placeholder"
+destinationScope = "declared-destinations"
+
+[[auth.secrets]]
+secretId = "edenai-api-key"
+envName = "EDENAI_API_KEY"
+
+[[destinations]]
+url = "https://api.edenai.run/v3/"

@@ -7,6 +7,7 @@ import {
 import { createGoogleProvider } from "./google.ts";
 import { createOllamaProvider } from "./ollama.ts";
 import { createOpenRouterProvider } from "./openrouter.ts";
+import { createEdenAiProvider } from "./edenai.ts";
 
 const CODEX_APP_SERVER_ENV_TEST_NAMES = [
   "GAMBIT_CODEX_APP_SERVER_RUST_LOG",
@@ -126,6 +127,43 @@ Deno.test("provider conformance: openrouter responses forwards abort signal", as
   await provider.responses?.({
     request: {
       model: "openrouter/gpt-4o",
+      input: [{
+        type: "message",
+        role: "user",
+        content: [{ type: "input_text", text: "hello" }],
+      }],
+    },
+    signal: controller.signal,
+  });
+
+  assertEquals(seenSignal, controller.signal);
+});
+
+Deno.test("provider conformance: edenai responses forwards abort signal", async () => {
+  let seenSignal: AbortSignal | undefined;
+  const provider = createEdenAiProvider({
+    apiKey: "test",
+    client: {
+      responses: {
+        create: (_params: unknown, options?: { signal?: AbortSignal }) => {
+          seenSignal = options?.signal;
+          return Promise.resolve(
+            buildResponseFixture("edenai/openai/gpt-4o"),
+          );
+        },
+      },
+      chat: {
+        completions: {
+          create: () => Promise.reject(new Error("chat not expected")),
+        },
+      },
+    } as Parameters<typeof createEdenAiProvider>[0]["client"],
+  });
+  const controller = new AbortController();
+
+  await provider.responses?.({
+    request: {
+      model: "edenai/openai/gpt-4o",
       input: [{
         type: "message",
         role: "user",

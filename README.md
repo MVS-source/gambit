@@ -18,6 +18,11 @@ evidence, and the simulator's Build/Test/Grade/Verify workflow.
 Requirements: Node.js 18+ and `OPENROUTER_API_KEY` (set `OPENROUTER_BASE_URL` if
 you proxy OpenRouter-style APIs).
 
+Other providers work too: set `EDENAI_API_KEY` and use `edenai/` models (for
+example `edenai/openai/gpt-4o-mini`) to route through Eden AI, an EU-hosted
+gateway to 700+ models. See
+[docs/external/reference/openai-compat.md](docs/external/reference/openai-compat.md).
+
 Run the CLI directly with npx (no install):
 
 ```

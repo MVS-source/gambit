@@ -49,6 +49,9 @@ the evidence needed to debug regressions.
 - `GAMBIT_RESPONSES_MODE=1`: env alternative to `--responses` for runtime/state.
 - `GAMBIT_OPENROUTER_RESPONSES=1`: route OpenRouter calls through the Responses
   API (experimental; chat remains the default path).
+- `GAMBIT_EDENAI_RESPONSES=0`: disable the Responses API path for Eden AI
+  (`edenai/` models). Set `EDENAI_API_KEY` to enable the provider, and
+  `EDENAI_BASE_URL` to override the default `https://api.edenai.run/v3`.
 - Worker execution defaults on for CLI commands that execute decks. Use
   `--no-worker-sandbox` (or `--legacy-exec`) to roll back to legacy in-process
   execution. `--sandbox/--no-sandbox` still work as deprecated aliases.

@@ -155,11 +155,32 @@ envName = "OPENROUTER_API_KEY"
 [[destinations]]
 url = "https://openrouter.ai/api/v1/"
 `,
+  edenai: `version = "provider-manifest-v1"
+
+[provider]
+key = "edenai"
+entrypoint = "../edenai.ts"
+routingPrefix = "edenai/"
+
+[auth]
+mode = "secret"
+storageAuthority = "workloop"
+attachmentAuthority = "runtime-env-placeholder"
+destinationScope = "declared-destinations"
+
+[[auth.secrets]]
+secretId = "edenai-api-key"
+envName = "EDENAI_API_KEY"
+
+[[destinations]]
+url = "https://api.edenai.run/v3/"
+`,
 };
 
 function isSupportedProviderKey(value: string): value is ProviderKey {
-  return value === "openrouter" || value === "ollama" || value === "google" ||
-    value === "codex-cli" || value === "claude-code-cli";
+  return value === "openrouter" || value === "edenai" || value === "ollama" ||
+    value === "google" || value === "codex-cli" ||
+    value === "claude-code-cli";
 }
 
 function isSupportedStorageAuthority(

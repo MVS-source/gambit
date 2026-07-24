@@ -6,6 +6,7 @@ import {
   toJsonSchema,
 } from "@bolt-foundry/gambit-core";
 import { createOpenRouterProvider } from "./providers/openrouter.ts";
+import { createEdenAiProvider } from "./providers/edenai.ts";
 import { createGoogleProvider } from "./providers/google.ts";
 import { createOllamaProvider } from "./providers/ollama.ts";
 import type { JSONValue } from "@bolt-foundry/gambit-core";
@@ -218,10 +219,12 @@ function shouldAllowModelBackedDecks(): boolean {
 
 function createMcpModelProvider(): ModelProvider {
   const openRouterApiKey = Deno.env.get("OPENROUTER_API_KEY")?.trim();
+  const edenAiApiKey = Deno.env.get("EDENAI_API_KEY")?.trim();
   const googleApiKey = (Deno.env.get("GOOGLE_API_KEY") ??
     Deno.env.get("GEMINI_API_KEY"))?.trim();
   const ollamaBaseURL = Deno.env.get("OLLAMA_BASE_URL") ?? undefined;
   const openRouterBaseURL = Deno.env.get("OPENROUTER_BASE_URL") ?? undefined;
+  const edenAiBaseURL = Deno.env.get("EDENAI_BASE_URL") ?? undefined;
   const googleBaseURL = Deno.env.get("GOOGLE_BASE_URL") ??
     Deno.env.get("GEMINI_BASE_URL") ??
     undefined;
@@ -230,6 +233,13 @@ function createMcpModelProvider(): ModelProvider {
     ? createOpenRouterProvider({
       apiKey: openRouterApiKey,
       baseURL: openRouterBaseURL,
+      enableResponses: true,
+    })
+    : null;
+  const edenai = edenAiApiKey
+    ? createEdenAiProvider({
+      apiKey: edenAiApiKey,
+      baseURL: edenAiBaseURL,
       enableResponses: true,
     })
     : null;
@@ -250,6 +260,12 @@ function createMcpModelProvider(): ModelProvider {
         }
         return await openrouter.responses(input);
       }
+      if (model.startsWith("edenai/")) {
+        if (!edenai) {
+          throw new Error("EDENAI_API_KEY is required for edenai/*");
+        }
+        return await edenai.responses(input);
+      }
       if (model.startsWith("google/")) {
         if (!google) {
           throw new Error("GOOGLE_API_KEY is required for google/*");
@@ -262,11 +278,14 @@ function createMcpModelProvider(): ModelProvider {
       if (openrouter) {
         return await openrouter.responses(input);
       }
+      if (edenai) {
+        return await edenai.responses(input);
+      }
       if (google) {
         return await google.responses(input);
       }
       throw new Error(
-        "No model provider available for MCP deck execution. Set OPENROUTER_API_KEY or GOOGLE_API_KEY.",
+        "No model provider available for MCP deck execution. Set OPENROUTER_API_KEY, EDENAI_API_KEY or GOOGLE_API_KEY.",
       );
     },
   };

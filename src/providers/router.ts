@@ -2,6 +2,7 @@ import type { ModelProvider } from "@bolt-foundry/gambit-core";
 
 export type ProviderKey =
   | "openrouter"
+  | "edenai"
   | "ollama"
   | "google"
   | "codex-cli"
@@ -33,6 +34,7 @@ type ProviderSet = Partial<Record<ProviderKey, ModelProvider | null>>;
 
 const PROVIDER_PREFIXES: Record<ProviderKey, string> = {
   openrouter: "openrouter/",
+  edenai: "edenai/",
   ollama: "ollama/",
   google: "google/",
   "codex-cli": "codex-cli/",
@@ -112,6 +114,8 @@ function missingProviderMessage(providerKey: ProviderKey): string {
   switch (providerKey) {
     case "openrouter":
       return "OPENROUTER_API_KEY is required for openrouter/ models.";
+    case "edenai":
+      return "EDENAI_API_KEY is required for edenai/ models.";
     case "ollama":
       return "Ollama provider is not configured. Set OLLAMA_BASE_URL or OLLAMA_API_KEY.";
     case "google":

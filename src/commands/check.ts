@@ -14,6 +14,7 @@ import { CODEX_PREFIX } from "../providers/codex.ts";
 import { GOOGLE_PREFIX } from "../providers/google.ts";
 import { fetchOllamaTags, OLLAMA_PREFIX } from "../providers/ollama.ts";
 import { OPENROUTER_PREFIX } from "../providers/openrouter.ts";
+import { EDENAI_PREFIX } from "../providers/edenai.ts";
 import type { ProviderKey } from "../providers/router.ts";
 
 const logger = console;
@@ -194,6 +195,7 @@ export async function handleCheckCommand(opts: {
   fallbackProvider?: ProviderKey | null;
   checkOnline?: boolean;
   openRouterApiKey?: string;
+  edenAiApiKey?: string;
   googleApiKey?: string;
   ollamaBaseURL?: string;
   codexLoginStatusChecker?: () => Promise<CodexLoginStatus>;
@@ -277,6 +279,12 @@ export async function handleCheckCommand(opts: {
       return {
         providerKey: "openrouter",
         strippedModel: model.slice(OPENROUTER_PREFIX.length),
+      };
+    }
+    if (model.startsWith(EDENAI_PREFIX)) {
+      return {
+        providerKey: "edenai",
+        strippedModel: model.slice(EDENAI_PREFIX.length),
       };
     }
     if (model.startsWith(OLLAMA_PREFIX)) {
@@ -389,6 +397,31 @@ export async function handleCheckCommand(opts: {
           "openrouter",
           "missing_api_key",
           "OPENROUTER_API_KEY is not set.",
+        );
+      }
+      return;
+    }
+
+    if (providerKey === "edenai") {
+      if (!resolvedModel.trim()) {
+        addFailure(
+          candidate,
+          "edenai",
+          "missing_model_name",
+          "Missing model name for edenai provider.",
+        );
+        return;
+      }
+      if (!shouldCheckRemote) {
+        skippedRemote.add(candidate);
+        return;
+      }
+      if (!opts.edenAiApiKey) {
+        addFailure(
+          candidate,
+          "edenai",
+          "missing_api_key",
+          "EDENAI_API_KEY is not set.",
         );
       }
       return;
